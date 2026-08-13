@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioMath Engine — Dashboard IoMT & Interoperabilidade FHIR</title>
+    
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js CDN for High-Performance Telemetry Graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Link styles.css -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Glowing Background Orbs -->
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+
+    <header class="main-header">
+        <div class="header-container">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>BioMath Engine</h1>
+                    <p class="subtitle">Pipeline de Normalização de Sinais IoMT e Validação FHIR</p>
+                </div>
+            </div>
+            <div class="system-status">
+                <div class="status-indicator">
+                    <span class="status-dot pulse-green"></span>
+                    <span class="status-label">Pipeline: <strong class="color-green">Ativo</strong></span>
+                </div>
+                <div class="status-indicator">
+                    <span id="fhir-badge-dot" class="status-dot bg-blue"></span>
+                    <span class="status-label">FHIR R4: <strong id="fhir-badge-text" class="color-blue">Aguardando</strong></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-grid">
+        
+        <!-- Left Column: Controls and Input -->
+        <section class="panel-column">
+            
+            <!-- Card 1: Preset Selectors -->
+            <div class="glass-card">
+                <h2 class="card-title">
+                    <svg class="title-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    Simulador de Hardware (Presets)
+                </h2>
+                <p class="card-desc">Selecione uma transmissão de sinal para simular a chegada de bytes brutos na porta serial.</p>
+                <div class="preset-buttons">
+                    <button class="btn-preset active" id="preset-bp">
+                        <span>Pressão Arterial (Curva)</span>
+                        <small>10 amostras • Onda Contínua</small>
+                    </button>
+                    <button class="btn-preset" id="preset-hr">
+                        <span>Frequência Cardíaca (ECG)</span>
+                        <small>1 amostra • 72 bpm base</small>
+                    </button>
+                    <button class="btn-preset" id="preset-spo2">
+                        <span>Oximetria de Pulso (SpO2)</span>
+                        <small>1 amostra • 98% base</small>
+                    </button>
+                    <button class="btn-preset" id="preset-corrupted">
+                        <span>Pacote Corrompido</span>
+                        <small>Erro no Checksum Módulo 11</small>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 2: Serial Input Editor (Modulo 1) -->
+            <div class="glass-card">
+                <h2 class="card-title">
+                    <svg class="title-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    Módulo 1: Parser de Borda (Porta Serial)
+                </h2>
+                <div class="input-group">
+                    <label for="hex-input">Bytes Recebidos (Hexadecimal)</label>
+                    <textarea id="hex-input" class="code-font" placeholder="Insira os bytes hexadecimais..." rows="3"></textarea>
+                </div>
+                <div class="checksum-alert" id="checksum-status-box">
+                    <div class="alert-icon" id="alert-icon-container">
+                        <!-- Dynamic SVG Icon here -->
+                    </div>
+                    <div class="alert-body">
+                        <h4 id="checksum-status-title">Aguardando Validação</h4>
+                        <p id="checksum-status-desc">O checksum do Módulo 11 será computado automaticamente.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: ADC and Calibration parameters (Modulo 2 & 3) -->
+            <div class="glass-card">
+                <h2 class="card-title">
+                    <svg class="title-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+                    Módulos 2 & 3: Parametrizador ADC/Calibração
+                </h2>
+                <div class="sliders-container">
+                    <div class="slider-wrapper">
+                        <div class="slider-header">
+                            <span>Resolução do ADC (Bits)</span>
+                            <span class="value-badge" id="val-adc-bits">10</span>
+                        </div>
+                        <input type="range" id="slider-adc-bits" min="8" max="16" step="1" value="10">
+                    </div>
+                    <div class="slider-wrapper">
+                        <div class="slider-header">
+                            <span>Tensão de Referência (V_ref mV)</span>
+                            <span class="value-badge" id="val-vref">3300</span>
+                        </div>
+                        <input type="range" id="slider-vref" min="1000" max="5000" step="100" value="3300">
+                    </div>
+                    <div class="slider-wrapper">
+                        <div class="slider-header">
+                            <span>Ganho de Calibração (a)</span>
+                            <span class="value-badge" id="val-gain">0.1000</span>
+                        </div>
+                        <input type="range" id="slider-gain" min="0.001" max="1" step="0.001" value="0.100">
+                    </div>
+                    <div class="slider-wrapper">
+                        <div class="slider-header">
+                            <span>Offset de Calibração (b)</span>
+                            <span class="value-badge" id="val-offset">0.0</span>
+                        </div>
+                        <input type="range" id="slider-offset" min="-100" max="100" step="1" value="0">
+                    </div>
+                </div>
+            </div>
+            
+        </section>
+
+        <!-- Right Column: Visualization and Output -->
+        <section class="panel-column">
+            
+            <!-- Card 4: Waveform Graph (Modulo 4) -->
+            <div class="glass-card chart-card">
+                <h2 class="card-title">
+                    <svg class="title-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-8"/></svg>
+                    Módulo 4: Cálculo da Pressão Média (PAM) por Regra Trapezoidal
+                </h2>
+                <div class="chart-container">
+                    <canvas id="telemetry-chart"></canvas>
+                </div>
+                <div class="math-stats-row">
+                    <div class="math-stat-box">
+                        <span class="stat-label">Valor Sistólico (Max)</span>
+                        <strong class="stat-value text-glow-cyan" id="stat-max">0.00</strong>
+                        <span class="stat-unit" id="unit-max">mmHg</span>
+                    </div>
+                    <div class="math-stat-box">
+                        <span class="stat-label">Valor Diastólico (Min)</span>
+                        <strong class="stat-value text-glow-purple" id="stat-min">0.00</strong>
+                        <span class="stat-unit" id="unit-min">mmHg</span>
+                    </div>
+                    <div class="math-stat-box highlight">
+                        <span class="stat-label">Integração Geométrica (Média / PAM)</span>
+                        <strong class="stat-value text-glow-green" id="stat-mean">0.00</strong>
+                        <span class="stat-unit" id="unit-mean">mmHg</span>
+                    </div>
+                </div>
+                <div class="math-formula-box">
+                    <strong>Matemática da Integração Trapezoidal:</strong>
+                    <code>Área = &Delta;t &times; &sum; ( (P<sub>i</sub> + P<sub>i+1</sub>) / 2 )</code> &bull; 
+                    <code>PAM = Área / Período = 1 / (N - 1) &times; &sum; ( (P<sub>i</sub> + P<sub>i+1</sub>) / 2 )</code>
+                </div>
+            </div>
+
+            <!-- Card 5: Logarithmic Analysis (Modulo 5) -->
+            <div class="glass-card">
+                <h2 class="card-title">
+                    <svg class="title-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>
+                    Módulo 5: Análise Logarítmica (Amplificador e pH Sanguíneo)
+                </h2>
+                <div class="log-grid">
+                    <div class="log-item">
+                        <div class="log-header">
+                            <h4>Ganho do Amplificador de Biosinal</h4>
+                            <code>Ganho_dB = 20 &times; log10(V_out / V_in)</code>
+                        </div>
+                        <div class="log-inputs">
+                            <div class="tiny-input">
+                                <label>V_in (mV)</label>
+                                <input type="number" id="gain-vin" value="1.5" min="0.1" step="0.1">
+                            </div>
+                            <div class="tiny-input">
+                                <label>V_out (mV)</label>
+                                <input type="number" id="gain-vout" value="150" min="1" step="1">
+                            </div>
+                            <div class="log-result">
+                                <span class="res-label">Ganho</span>
+                                <strong id="res-gain-db" class="color-blue">40.00 dB</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="log-item">
+                        <div class="log-header">
+                            <h4>Gasometria (pH de Sangue Arterial)</h4>
+                            <code>pH = -log10([H+])</code>
+                        </div>
+                        <div class="log-inputs">
+                            <div class="tiny-input width-wide">
+                                <label>Concentração [H+] (mol/L)</label>
+                                <input type="text" id="ph-hconc" value="3.98e-8">
+                            </div>
+                            <div class="log-result">
+                                <span class="res-label">pH Sanguíneo</span>
+                                <strong id="res-ph-val" class="color-green">7.40</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 6: HL7 FHIR R4 Observations -->
+            <div class="glass-card json-card">
+                <div class="card-title-row">
+                    <h2 class="card-title">
+                        <svg class="title-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        Módulo 6: Serializador HL7 FHIR R4 (Observation JSON)
+                    </h2>
+                    <button class="btn-copy" id="btn-copy-json">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                        Copiar JSON
+                    </button>
+                </div>
+                <div class="json-code-wrapper">
+                    <pre><code id="fhir-json-output" class="code-font language-json">{}</code></pre>
+                </div>
+            </div>
+            
+        </section>
+
+    </main>
+
+    <footer class="main-footer">
+        <p>Desenvolvido para fins didáticos e portfólio profissional &bull; Ciclo de Matemática Elementar</p>
+    </footer>
+
+    <!-- Core application script -->
+    <script src="app.js"></script>
+</body>
+</html>
